@@ -1,13 +1,13 @@
-package com.nami.nami;
+package com.nami.sushi;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class NamiApplication {
+public class SushiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(NamiApplication.class, args);
+		SpringApplication.run(SushiApplication.class, args);
 	}
 
 }
