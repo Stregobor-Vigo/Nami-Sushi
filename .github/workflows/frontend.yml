@@ -1,0 +1,42 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, 'feature/**', 'features/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/nami-sushi
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/nami-sushi/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+      - name: Validate Compose and build frontend image
+        working-directory: .
+        run: |
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export JWT_SECRET="$(openssl rand -base64 32)"
+          docker compose -f backend/docker-compose.yml config --quiet
+          docker build -t nami-sushi-frontend:ci frontend/nami-sushi
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:real
