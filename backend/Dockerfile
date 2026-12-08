@@ -8,6 +8,7 @@ COPY src ./src
 RUN mvn -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
+LABEL org.opencontainers.image.source="https://github.com/Stregobor-Vigo/Nami-Sushi"
 WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
